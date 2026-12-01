@@ -13,7 +13,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -23,10 +23,11 @@
       height: 100%;
       overflow: hidden;
       background-color: #2b1810;
+      touch-action: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Procedural Rich Wooden Table Surface */
+    /* Wooden Table Surface */
     #table-surface {
       position: relative;
       width: 100vw;
@@ -35,7 +36,7 @@
       align-items: center;
       justify-content: center;
       background:
-        radial-gradient(ellipse at 50% 45%, rgba(255, 215, 170, 0.14) 0%, rgba(15, 7, 3, 0.72) 100%),
+        radial-gradient(ellipse at 50% 45%, rgba(255, 215, 170, 0.14) 0%, rgba(15, 7, 3, 0.75) 100%),
         repeating-linear-gradient(
           92deg,
           #3e2215 0px,
@@ -47,7 +48,6 @@
       background-size: 100% 100%, 240px 100%;
     }
 
-    /* Subtle wood plank seams & vignette */
     #table-surface::before {
       content: "";
       position: absolute;
@@ -62,36 +62,43 @@
       pointer-events: none;
     }
 
-    /* Secret Bottom-Left Long-Press Zone */
+    /* Bottom-Left Secret Long-Press Zone */
     #secret-zone {
       position: fixed;
       bottom: 0;
       left: 0;
-      width: 110px;
-      height: 110px;
-      z-index: 50;
+      width: 120px;
+      height: 120px;
+      z-index: 60;
+      background: transparent;
     }
 
-    /* Ultra-subtle visual tell for the magician only (tiny wood knot darkens slightly when muted) */
+    /* Subtle Magician Tell (wood knot in bottom-left) */
     #secret-tell {
       position: fixed;
-      bottom: 18px;
-      left: 18px;
-      width: 10px;
-      height: 18px;
+      bottom: 20px;
+      left: 20px;
+      width: 12px;
+      height: 20px;
       border-radius: 50%;
-      background: rgba(24, 11, 5, 0.35);
+      background: rgba(20, 8, 3, 0.4);
       transform: rotate(15deg);
       pointer-events: none;
-      transition: background 0.3s ease, transform 0.3s ease;
+      z-index: 55;
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #secret-tell.holding {
+      transform: rotate(15deg) scale(1.35);
+      background: rgba(255, 180, 110, 0.35);
     }
 
     body.is-deactivated #secret-tell {
-      background: rgba(12, 5, 2, 0.85);
-      box-shadow: 0 0 0 1px rgba(255, 190, 130, 0.12);
+      background: rgba(255, 120, 90, 0.45);
+      box-shadow: 0 0 8px rgba(255, 110, 80, 0.35);
     }
 
-    /* Buzzer Assembly */
+    /* Buzzer Stage */
     #buzzer-stage {
       position: relative;
       width: 270px;
@@ -99,9 +106,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 20;
     }
 
-    /* Chrome / Brushed Steel Outer Base */
     #buzzer-base {
       position: relative;
       width: 260px;
@@ -127,7 +134,6 @@
       justify-content: center;
     }
 
-    /* Hollow Interior Cavity (Revealed when cap opens) */
     #buzzer-cavity {
       position: relative;
       width: 212px;
@@ -143,21 +149,20 @@
       overflow: visible;
     }
 
-    /* Screw Threads inside the rim */
     #buzzer-cavity::before {
       content: "";
       position: absolute;
       inset: 4px;
       border-radius: 50%;
-      border: 3px dashed rgba(180, 185, 195, 0.22);
+      border: 3px dashed rgba(180, 185, 195, 0.25);
       pointer-events: none;
     }
 
-    /* Quarter-Folded Red Bicycle Card Inside Cavity */
+    /* Quarter-Folded Red Bicycle Card */
     #folded-card {
       position: relative;
-      width: 82px;
-      height: 112px;
+      width: 84px;
+      height: 114px;
       background: #f9f8f6;
       border-radius: 5px 2px 2px 2px;
       box-shadow:
@@ -172,7 +177,6 @@
       overflow: hidden;
     }
 
-    /* Folded paper thickness edges on right and bottom */
     #folded-card::after {
       content: "";
       position: absolute;
@@ -184,7 +188,7 @@
       pointer-events: none;
     }
 
-    /* Red Dome Cap */
+    /* Red Buzzer Dome */
     #buzzer-dome {
       position: absolute;
       width: 222px;
@@ -201,16 +205,14 @@
         0 10px 18px rgba(0, 0, 0, 0.7),
         inset 0 4px 10px rgba(255, 195, 195, 0.55),
         inset 0 -8px 16px rgba(45, 0, 0, 0.85);
-      z-index: 25;
+      z-index: 30;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       will-change: transform, opacity;
-      transition: transform 0.08s ease-out;
     }
 
-    /* Specular gloss highlight on red dome */
     #buzzer-dome::before {
       content: "";
       position: absolute;
@@ -224,27 +226,18 @@
       pointer-events: none;
     }
 
-    /* Subtle grip knurling notches on the cap edge so rotation is visually clear */
     #dome-ring {
       position: absolute;
-      inset: 6px;
+      inset: 7px;
       border-radius: 50%;
-      border: 2px dotted rgba(255, 220, 220, 0.18);
+      border: 2px dashed rgba(255, 225, 225, 0.25);
       pointer-events: none;
-    }
-
-    #buzzer-dome.pressed {
-      transform: scale(0.945) rotate(var(--rot, 0deg));
-      box-shadow:
-        0 3px 6px rgba(0, 0, 0, 0.8),
-        inset 0 3px 8px rgba(255, 180, 180, 0.4),
-        inset 0 -4px 10px rgba(30, 0, 0, 0.9);
     }
 
     #buzzer-dome.opened {
       pointer-events: none;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
-      transform: translate(195px, -165px) rotate(540deg) scale(0.88);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease !important;
+      transform: translate(210px, -170px) rotate(540deg) scale(0.85) !important;
       opacity: 0;
     }
   </style>
@@ -254,38 +247,30 @@
     <div id="buzzer-stage">
       <div id="buzzer-base">
         <div id="buzzer-cavity">
-          <!-- Quarter-folded Red Bicycle Rider Back SVG -->
           <div id="folded-card">
             <svg viewBox="0 0 100 140" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-              <!-- Outer Red Frame (Top-Left Quarter of Bicycle Back) -->
               <rect x="2" y="2" width="98" height="138" fill="#c81d25" rx="3" />
               <rect x="7" y="7" width="93" height="133" fill="none" stroke="#ffffff" stroke-width="2.2" />
               <rect x="11" y="11" width="89" height="129" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="2,1.5" />
 
-              <!-- Corner Scrollwork & Cherub/Wing Motif -->
               <g stroke="#ffffff" fill="none" stroke-linecap="round">
-                <!-- Corner Filigree Loops -->
                 <path d="M14,34 C14,18 26,14 40,14 C28,22 22,28 14,34 Z" fill="#ffffff" fill-opacity="0.9" />
                 <circle cx="25" cy="24" r="5" fill="#c81d25" stroke="#ffffff" stroke-width="1.4" />
                 <path d="M44,16 Q62,14 76,26 Q62,32 48,26 Z" stroke-width="1.5" />
                 <path d="M16,44 Q14,64 26,80 Q32,64 25,48 Z" stroke-width="1.5" />
 
-                <!-- Ornamental Lattice Pattern -->
                 <circle cx="56" cy="24" r="4" stroke-width="1.2" />
                 <circle cx="24" cy="58" r="4" stroke-width="1.2" />
                 <path d="M34,38 C46,32 58,42 50,54 C42,64 30,52 34,38 Z" stroke-width="1.4" />
                 <path d="M16,90 C28,86 38,96 32,108 C26,118 15,112 16,90 Z" stroke-width="1.4" />
                 <path d="M16,120 Q32,118 42,134" stroke-width="1.5" />
 
-                <!-- Top-Left Quadrant of Central Bicycle Wheel Medallion (Bottom-Right of Folded Quarter) -->
                 <circle cx="96" cy="134" r="54" stroke-width="2.4" fill="#c81d25" />
                 <circle cx="96" cy="134" r="49" stroke-width="1.1" stroke-dasharray="3,2" />
-                <!-- Wheel Spokes -->
                 <line x1="96" y1="134" x2="96" y2="82" stroke-width="1.3" />
                 <line x1="96" y1="134" x2="72" y2="88" stroke-width="1.3" />
                 <line x1="96" y1="134" x2="54" y2="104" stroke-width="1.3" />
                 <line x1="96" y1="134" x2="44" y2="124" stroke-width="1.3" />
-                <!-- Cupid / Angel Wing Silhouette inside Medallion -->
                 <path d="M84,116 C72,108 64,114 70,124 C76,130 84,126 88,122" fill="#ffffff" fill-opacity="0.88" stroke="none" />
                 <circle cx="92" cy="112" r="5.5" fill="#ffffff" stroke="none" />
               </g>
@@ -293,7 +278,6 @@
           </div>
         </div>
 
-        <!-- Red Buzzer Dome -->
         <div id="buzzer-dome">
           <div id="dome-ring"></div>
         </div>
@@ -301,7 +285,6 @@
     </div>
   </div>
 
-  <!-- Hidden Bottom-Left Trigger -->
   <div id="secret-zone"></div>
   <div id="secret-tell"></div>
 
@@ -310,152 +293,272 @@
       const dome = document.getElementById("buzzer-dome");
       const foldedCard = document.getElementById("folded-card");
       const secretZone = document.getElementById("secret-zone");
+      const secretTell = document.getElementById("secret-tell");
 
-      // --- State ---
       let isDeactivated = false;
       let isOpened = false;
-      let totalRotation = 0; // degrees turned while deactivated
-      const REQUIRED_ROTATION = 760; // ~2.1 full turns to unscrew
+      let totalRotation = 0;
+      const REQUIRED_ROTATION = 540; // 1.5 turns to unscrew
 
-      // --- Web Audio Service Bell Synthesizer (iOS & Android Safe) ---
+      // --- Web Audio Engine ---
       let audioCtx = null;
 
-      function ensureAudioContext() {
+      function unlockAudio() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+
         if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
-          }
+          audioCtx = new AudioCtx();
         }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+
+        // Play a 1-sample silent buffer to unlock iOS Safari audio
+        try {
+          const buffer = audioCtx.createBuffer(1, 1, 22050);
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(audioCtx.destination);
+          source.start(0);
+        } catch (_) {}
+
+        return audioCtx;
+      }
+
+      document.addEventListener("touchstart", unlockAudio, { passive: true });
+      document.addEventListener("mousedown", unlockAudio, { passive: true });
+
+      function playTing() {
+        const ctx = unlockAudio();
+        if (!ctx) return;
+
+        const triggerSound = () => {
+          const now = ctx.currentTime;
+          const tones = [
+            { freq: 1046.5, amp: 0.45, dur: 1.3 },
+            { freq: 2093.0, amp: 0.30, dur: 0.9 },
+            { freq: 3135.96, amp: 0.18, dur: 0.55 },
+            { freq: 4186.0, amp: 0.10, dur: 0.3 }
+          ];
+
+          tones.forEach((t) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(t.freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(t.amp, now + 0.005);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + t.dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + t.dur + 0.03);
+          });
+        };
+
+        if (ctx.state === "suspended") {
+          ctx.resume().then(triggerSound).catch(triggerSound);
+        } else {
+          triggerSound();
         }
       }
 
-      // Unlock audio on the very first touch anywhere on screen
-      window.addEventListener("pointerdown", ensureAudioContext, { passive: true });
-      window.addEventListener("touchstart", ensureAudioContext, { passive: true });
+      // --- Secret Bottom-Left Long Press (1.0 second) ---
+      let longPressTimer = null;
 
-      function playBellTing() {
-        ensureAudioContext();
-        if (!audioCtx) return;
-
-        const now = audioCtx.currentTime;
-
-        // Metallic service bell harmonics
-        const partials = [
-          { freq: 2180, gain: 0.42, decay: 1.45 },
-          { freq: 4320, gain: 0.22, decay: 0.85 },
-          { freq: 6490, gain: 0.14, decay: 0.45 },
-          { freq: 8710, gain: 0.08, decay: 0.25 }
-        ];
-
-        partials.forEach((p) => {
-          const osc = audioCtx.createOscillator();
-          const gainNode = audioCtx.createGain();
-
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(p.freq, now);
-
-          gainNode.gain.setValueAtTime(0.0001, now);
-          gainNode.gain.linearRampToValueAtTime(p.gain, now + 0.004);
-          gainNode.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
-
-          osc.connect(gainNode);
-          gainNode.connect(audioCtx.destination);
-
-          osc.start(now);
-          osc.stop(now + p.decay + 0.05);
-        });
-
-        // Subtle mechanical click of the plunger
-        const clickOsc = audioCtx.createOscillator();
-        const clickGain = audioCtx.createGain();
-        clickOsc.type = "triangle";
-        clickOsc.frequency.setValueAtTime(160, now);
-        clickOsc.frequency.exponentialRampToValueAtTime(45, now + 0.035);
-        clickGain.gain.setValueAtTime(0.25, now);
-        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-        clickOsc.connect(clickGain);
-        clickGain.connect(audioCtx.destination);
-        clickOsc.start(now);
-        clickOsc.stop(now + 0.045);
-      }
-
-      // --- Secret Bottom-Left Long Press (1.2 seconds) ---
-      let secretTimer = null;
-
-      secretZone.addEventListener("pointerdown", (e) => {
+      function startSecretHold(e) {
         e.stopPropagation();
-        ensureAudioContext();
-        clearTimeout(secretTimer);
-        secretTimer = setTimeout(() => {
+        unlockAudio();
+        clearTimeout(longPressTimer);
+        secretTell.classList.add("holding");
+
+        longPressTimer = setTimeout(() => {
           isDeactivated = !isDeactivated;
           document.body.classList.toggle("is-deactivated", isDeactivated);
-          if (navigator.vibrate) {
-            navigator.vibrate(25);
+          secretTell.classList.remove("holding");
+
+          // Reset unscrew progress if re-activated
+          if (!isDeactivated && !isOpened) {
+            totalRotation = 0;
+            dome.style.transition = "transform 0.15s ease-out";
+            dome.style.transform = "scale(1) rotate(0deg)";
           }
-        }, 1150);
-      });
 
-      const cancelSecretTimer = () => {
-        clearTimeout(secretTimer);
-      };
-      secretZone.addEventListener("pointerup", cancelSecretTimer);
-      secretZone.addEventListener("pointercancel", cancelSecretTimer);
-      secretZone.addEventListener("pointerleave", cancelSecretTimer);
+          if (navigator.vibrate) {
+            navigator.vibrate(30);
+          }
+        }, 1000);
+      }
 
-      // --- Buzzer Tap & Rotational Unscrew Logic ---
-      let activePointerId = null;
-      let lastAngle = 0;
-      let startX = 0;
-      let startY = 0;
-      let movedSignificantly = false;
-      let lockedResistanceRot = 0;
+      function endSecretHold() {
+        clearTimeout(longPressTimer);
+        secretTell.classList.remove("holding");
+      }
 
-      function getAngleFromCenter(clientX, clientY) {
+      secretZone.addEventListener("touchstart", startSecretHold, { passive: false });
+      secretZone.addEventListener("touchend", endSecretHold);
+      secretZone.addEventListener("touchcancel", endSecretHold);
+      secretZone.addEventListener("mousedown", startSecretHold);
+      secretZone.addEventListener("mouseup", endSecretHold);
+      secretZone.addEventListener("mouseleave", endSecretHold);
+
+      // --- Dome Press & Turn Logic (Unified Touch + Mouse) ---
+      let isDraggingDome = false;
+      let prevAngle = 0;
+      let lockedWiggle = 0;
+
+      function getPointerCoords(e) {
+        if (e.touches && e.touches.length > 0) {
+          return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+        if (e.changedTouches && e.changedTouches.length > 0) {
+          return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+        }
+        return { x: e.clientX, y: e.clientY };
+      }
+
+      function getAngle(x, y) {
         const rect = dome.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
-        return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+        return (Math.atan2(y - cy, x - cx) * 180) / Math.PI;
       }
 
-      dome.addEventListener("pointerdown", (e) => {
+      function onDomeDown(e) {
         if (isOpened) return;
         e.preventDefault();
-        ensureAudioContext();
+        unlockAudio();
 
-        activePointerId = e.pointerId;
-        dome.setPointerCapture(activePointerId);
+        const pt = getPointerCoords(e);
+        isDraggingDome = true;
+        prevAngle = getAngle(pt.x, pt.y);
+        lockedWiggle = 0;
 
-        startX = e.clientX;
-        startY = e.clientY;
-        movedSignificantly = false;
-        lastAngle = getAngleFromCenter(e.clientX, e.clientY);
+        dome.style.transition = "none";
+        dome.style.transform = `scale(0.945) rotate(${totalRotation}deg)`;
 
-        dome.classList.add("pressed");
-        dome.style.setProperty("--rot", `${totalRotation}deg`);
-
-        // Play sound immediately on press ONLY when buzzer is active
         if (!isDeactivated) {
-          playBellTing();
+          playTing();
         }
-      });
+      }
 
-      dome.addEventListener("pointermove", (e) => {
-        if (e.pointerId !== activePointerId || isOpened) return;
+      function onDomeMove(e) {
+        if (!isDraggingDome || isOpened) return;
+        e.preventDefault();
 
-        const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
-        if (dist > 10) {
-          movedSignificantly = true;
-        }
-
-        const currentAngle = getAngleFromCenter(e.clientX, e.clientY);
-        let delta = currentAngle - lastAngle;
+        const pt = getPointerCoords(e);
+        const angle = getAngle(pt.x, pt.y);
+        let delta = angle - prevAngle;
         if (delta > 180) delta -= 360;
         if (delta < -180) delta += 360;
-        lastAngle = currentAngle;
+        prevAngle = angle;
+
+        dome.style.transition = "none";
 
         if (!isDeactivated) {
-          // Buzzer is LOCKED: give a tiny springy wiggle (max ±14 deg) so it cannot open
-          lockedResistanceRot = Math.max(-14, Math.
+          // Locked: cannot open; only minor resistance wiggle
+          lockedWiggle = Math.max(-12, Math.min(12, lockedWiggle + delta * 0.25));
+          dome.style.transform = `scale(0.95) rotate(${lockedWiggle}deg)`;
+          return;
+        }
+
+        // Unlocked via bottom-left long-press: unscrews smoothly
+        totalRotation += delta;
+        dome.style.transform = `scale(0.96) rotate(${totalRotation}deg)`;
+
+        if (Math.abs(totalRotation) >= REQUIRED_ROTATION) {
+          isOpened = true;
+          isDraggingDome = false;
+          dome.classList.add("opened");
+          if (navigator.vibrate) {
+            navigator.vibrate([25, 35, 25]);
+          }
+        }
+      }
+
+      function onDomeUp() {
+        if (!isDraggingDome) return;
+        isDraggingDome = false;
+        if (isOpened) return;
+
+        dome.style.transition = "transform 0.12s ease-out";
+        if (!isDeactivated) {
+          lockedWiggle = 0;
+          dome.style.transform = "scale(1) rotate(0deg)";
+        } else {
+          dome.style.transform = `scale(1) rotate(${totalRotation}deg)`;
+        }
+      }
+
+      dome.addEventListener("touchstart", onDomeDown, { passive: false });
+      window.addEventListener("touchmove", onDomeMove, { passive: false });
+      window.addEventListener("touchend", onDomeUp);
+      window.addEventListener("touchcancel", onDomeUp);
+
+      dome.addEventListener("mousedown", onDomeDown);
+      window.addEventListener("mousemove", onDomeMove);
+      window.addEventListener("mouseup", onDomeUp);
+
+      // --- Quarter-Folded Card Pull Off-Screen ---
+      let isDraggingCard = false;
+      let startCardX = 0;
+      let startCardY = 0;
+      let cardX = 0;
+      let cardY = 0;
+
+      function onCardDown(e) {
+        if (!isOpened) return;
+        e.stopPropagation();
+        e.preventDefault();
+
+        const pt = getPointerCoords(e);
+        isDraggingCard = true;
+        startCardX = pt.x - cardX;
+        startCardY = pt.y - cardY;
+        foldedCard.style.transition = "none";
+        foldedCard.style.zIndex = "45";
+      }
+
+      function onCardMove(e) {
+        if (!isDraggingCard) return;
+        e.preventDefault();
+
+        const pt = getPointerCoords(e);
+        cardX = pt.x - startCardX;
+        cardY = pt.y - startCardY;
+        const rot = -11 + cardX * 0.04;
+        foldedCard.style.transform = `translate3d(${cardX}px, ${cardY}px, 0) rotate(${rot}deg) scale(1.04)`;
+      }
+
+      function onCardUp() {
+        if (!isDraggingCard) return;
+        isDraggingCard = false;
+
+        const rect = foldedCard.getBoundingClientRect();
+        const exited =
+          rect.right < 15 ||
+          rect.left > window.innerWidth - 15 ||
+          rect.bottom < 15 ||
+          rect.top > window.innerHeight - 15;
+
+        if (exited) {
+          foldedCard.style.transition = "transform 0.2s ease-out";
+          foldedCard.style.transform = `translate3d(${cardX * 1.4}px, ${cardY * 1.4}px, 0)`;
+        }
+      }
+
+      foldedCard.addEventListener("touchstart", onCardDown, { passive: false });
+      window.addEventListener("touchmove", onCardMove, { passive: false });
+      window.addEventListener("touchend", onCardUp);
+
+      foldedCard.addEventListener("mousedown", onCardDown);
+      window.addEventListener("mousemove", onCardMove);
+      window.addEventListener("mouseup", onCardUp);
+    })();
+  </script>
+</body>
+</html>
