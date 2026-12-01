@@ -158,34 +158,23 @@
       pointer-events: none;
     }
 
-    /* Quarter-Folded Red Bicycle Card */
+    /* Folded Bicycle Card Container */
     #folded-card {
       position: relative;
-      width: 84px;
-      height: 114px;
-      background: #f9f8f6;
-      border-radius: 5px 2px 2px 2px;
-      box-shadow:
-        0 8px 16px rgba(0, 0, 0, 0.85),
-        2px 2px 0 #e2dfd9,
-        4px 4px 0 #cbc7bf;
-      padding: 6px 0 0 6px;
+      width: 92px;
+      height: 98px;
       cursor: grab;
       z-index: 15;
-      transform: rotate(-11deg);
+      transform: rotate(-8deg);
       will-change: transform;
-      overflow: hidden;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.85));
     }
 
-    #folded-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(to left, rgba(0, 0, 0, 0.16) 0%, transparent 10%),
-        linear-gradient(to top, rgba(0, 0, 0, 0.2) 0%, transparent 10%),
-        linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, transparent 50%);
-      pointer-events: none;
+    #folded-card-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
     }
 
     /* Red Buzzer Dome */
@@ -248,33 +237,7 @@
       <div id="buzzer-base">
         <div id="buzzer-cavity">
           <div id="folded-card">
-            <svg viewBox="0 0 100 140" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-              <rect x="2" y="2" width="98" height="138" fill="#c81d25" rx="3" />
-              <rect x="7" y="7" width="93" height="133" fill="none" stroke="#ffffff" stroke-width="2.2" />
-              <rect x="11" y="11" width="89" height="129" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="2,1.5" />
-
-              <g stroke="#ffffff" fill="none" stroke-linecap="round">
-                <path d="M14,34 C14,18 26,14 40,14 C28,22 22,28 14,34 Z" fill="#ffffff" fill-opacity="0.9" />
-                <circle cx="25" cy="24" r="5" fill="#c81d25" stroke="#ffffff" stroke-width="1.4" />
-                <path d="M44,16 Q62,14 76,26 Q62,32 48,26 Z" stroke-width="1.5" />
-                <path d="M16,44 Q14,64 26,80 Q32,64 25,48 Z" stroke-width="1.5" />
-
-                <circle cx="56" cy="24" r="4" stroke-width="1.2" />
-                <circle cx="24" cy="58" r="4" stroke-width="1.2" />
-                <path d="M34,38 C46,32 58,42 50,54 C42,64 30,52 34,38 Z" stroke-width="1.4" />
-                <path d="M16,90 C28,86 38,96 32,108 C26,118 15,112 16,90 Z" stroke-width="1.4" />
-                <path d="M16,120 Q32,118 42,134" stroke-width="1.5" />
-
-                <circle cx="96" cy="134" r="54" stroke-width="2.4" fill="#c81d25" />
-                <circle cx="96" cy="134" r="49" stroke-width="1.1" stroke-dasharray="3,2" />
-                <line x1="96" y1="134" x2="96" y2="82" stroke-width="1.3" />
-                <line x1="96" y1="134" x2="72" y2="88" stroke-width="1.3" />
-                <line x1="96" y1="134" x2="54" y2="104" stroke-width="1.3" />
-                <line x1="96" y1="134" x2="44" y2="124" stroke-width="1.3" />
-                <path d="M84,116 C72,108 64,114 70,124 C76,130 84,126 88,122" fill="#ffffff" fill-opacity="0.88" stroke="none" />
-                <circle cx="92" cy="112" r="5.5" fill="#ffffff" stroke="none" />
-              </g>
-            </svg>
+            <canvas id="folded-card-canvas" width="184" height="196"></canvas>
           </div>
         </div>
 
@@ -292,79 +255,193 @@
     (() => {
       const dome = document.getElementById("buzzer-dome");
       const foldedCard = document.getElementById("folded-card");
+      const cardCanvas = document.getElementById("folded-card-canvas");
+      const cardCtx = cardCanvas.getContext("2d");
       const secretZone = document.getElementById("secret-zone");
       const secretTell = document.getElementById("secret-tell");
 
       let isDeactivated = false;
       let isOpened = false;
       let totalRotation = 0;
-      const REQUIRED_ROTATION = 540; // 1.5 turns to unscrew
+      const REQUIRED_ROTATION = 540;
 
-      // --- Web Audio Engine ---
+      // --- Render Folded Bicycle Card from Uploaded Image ---
+      function renderFoldedCard(img) {
+        const w = cardCanvas.width;
+        const h = cardCanvas.height;
+        cardCtx.clearRect(0, 0, w, h);
+
+        // Folded paper edge layers (bottom and right thickness)
+        cardCtx.fillStyle = "#cfc9be";
+        cardCtx.fillRect(10, 12, w - 12, h - 14);
+        cardCtx.fillStyle = "#e6e2da";
+        cardCtx.fillRect(6, 8, w - 12, h - 14);
+
+        // Main folded card face (folded in half vertically / quartered appearance)
+        const cardX = 4;
+        const cardY = 4;
+        const cardW = w - 14;
+        const cardH = h - 14;
+
+        cardCtx.save();
+        cardCtx.beginPath();
+        cardCtx.roundRect(cardX, cardY, cardW, cardH, 8);
+        cardCtx.clip();
+
+        if (img && img.naturalWidth > 0) {
+          // Crop top half of the Bicycle back photo so it looks folded in half
+          const srcX = img.naturalWidth * 0.04;
+          const srcY = img.naturalHeight * 0.03;
+          const srcW = img.naturalWidth * 0.92;
+          const srcH = img.naturalHeight * 0.47;
+          cardCtx.drawImage(img, srcX, srcY, srcW, srcH, cardX, cardY, cardW, cardH);
+        } else {
+          // Clean Bicycle Rider Back fallback if image hasn't loaded yet
+          cardCtx.fillStyle = "#f7f5f0";
+          cardCtx.fillRect(cardX, cardY, cardW, cardH);
+          cardCtx.fillStyle = "#c81d25";
+          cardCtx.fillRect(cardX + 12, cardY + 12, cardW - 24, cardH - 24);
+          cardCtx.strokeStyle = "#ffffff";
+          cardCtx.lineWidth = 3;
+          cardCtx.strokeRect(cardX + 18, cardY + 18, cardW - 36, cardH - 36);
+          cardCtx.beginPath();
+          cardCtx.arc(cardX + cardW / 2, cardY + cardH * 0.65, 28, 0, Math.PI * 2);
+          cardCtx.stroke();
+        }
+
+        // Fold crease line & shadow across the middle/bottom fold
+        const creaseY = cardY + cardH * 0.5;
+        const creaseGrad = cardCtx.createLinearGradient(0, creaseY - 10, 0, creaseY + 10);
+        creaseGrad.addColorStop(0, "rgba(0,0,0,0)");
+        creaseGrad.addColorStop(0.5, "rgba(0,0,0,0.42)");
+        creaseGrad.addColorStop(1, "rgba(255,255,255,0.22)");
+        cardCtx.fillStyle = creaseGrad;
+        cardCtx.fillRect(cardX, creaseY - 10, cardW, 20);
+
+        // Subtle paper lighting sheen
+        const sheen = cardCtx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+        sheen.addColorStop(0, "rgba(255,255,255,0.22)");
+        sheen.addColorStop(1, "rgba(0,0,0,0.18)");
+        cardCtx.fillStyle = sheen;
+        cardCtx.fillRect(cardX, cardY, cardW, cardH);
+
+        cardCtx.restore();
+      }
+
+      // Draw initial card immediately, then replace with uploaded photo once loaded
+      renderFoldedCard(null);
+      const bicycleImg = new Image();
+      bicycleImg.crossOrigin = "anonymous";
+      bicycleImg.onload = () => renderFoldedCard(bicycleImg);
+      bicycleImg.src = "images (1).jpg";
+
+      // --- Bell Audio Synthesizer + WAV Fallback ---
       let audioCtx = null;
+      let fallbackAudio = null;
+
+      function createTingWavDataUri() {
+        const sampleRate = 22050;
+        const duration = 0.85;
+        const numSamples = Math.floor(sampleRate * duration);
+        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const view = new DataView(buffer);
+
+        const writeStr = (offset, str) => {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        };
+
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, 1, true); // Mono
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, numSamples * 2, true);
+
+        for (let i = 0; i < numSamples; i++) {
+          const t = i / sampleRate;
+          const env = Math.exp(-t * 6.5);
+          const s1 = Math.sin(2 * Math.PI * 1174.66 * t) * 0.55;
+          const s2 = Math.sin(2 * Math.PI * 2349.32 * t) * 0.30;
+          const s3 = Math.sin(2 * Math.PI * 3520.0 * t) * 0.15;
+          const sample = Math.max(-1, Math.min(1, (s1 + s2 + s3) * env));
+          view.setInt16(44 + i * 2, sample * 32767, true);
+        }
+
+        let binary = "";
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return "data:audio/wav;base64," + btoa(binary);
+      }
+
+      fallbackAudio = new Audio(createTingWavDataUri());
+      fallbackAudio.preload = "auto";
 
       function unlockAudio() {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-
-        if (!audioCtx) {
-          audioCtx = new AudioCtx();
+        if (AudioCtx) {
+          if (!audioCtx) {
+            audioCtx = new AudioCtx();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
         }
+        fallbackAudio.load();
+      }
+
+      document.addEventListener("touchstart", unlockAudio, { passive: true });
+      document.addEventListener("pointerdown", unlockAudio, { passive: true });
+      document.addEventListener("mousedown", unlockAudio, { passive: true });
+
+      function playTing() {
+        unlockAudio();
+
+        // Always trigger HTMLAudioElement fallback as well for maximum browser compatibility
+        try {
+          fallbackAudio.currentTime = 0;
+          const p = fallbackAudio.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+
+        if (!audioCtx) return;
         if (audioCtx.state === "suspended") {
           audioCtx.resume().catch(() => {});
         }
 
-        // Play a 1-sample silent buffer to unlock iOS Safari audio
-        try {
-          const buffer = audioCtx.createBuffer(1, 1, 22050);
-          const source = audioCtx.createBufferSource();
-          source.buffer = buffer;
-          source.connect(audioCtx.destination);
-          source.start(0);
-        } catch (_) {}
+        const now = audioCtx.currentTime;
+        const tones = [
+          { freq: 1174.66, amp: 0.45, dur: 1.1 },
+          { freq: 2349.32, amp: 0.28, dur: 0.75 },
+          { freq: 3520.00, amp: 0.16, dur: 0.45 }
+        ];
 
-        return audioCtx;
-      }
+        tones.forEach((t) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(t.freq, now);
 
-      document.addEventListener("touchstart", unlockAudio, { passive: true });
-      document.addEventListener("mousedown", unlockAudio, { passive: true });
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(t.amp, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + t.dur);
 
-      function playTing() {
-        const ctx = unlockAudio();
-        if (!ctx) return;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
 
-        const triggerSound = () => {
-          const now = ctx.currentTime;
-          const tones = [
-            { freq: 1046.5, amp: 0.45, dur: 1.3 },
-            { freq: 2093.0, amp: 0.30, dur: 0.9 },
-            { freq: 3135.96, amp: 0.18, dur: 0.55 },
-            { freq: 4186.0, amp: 0.10, dur: 0.3 }
-          ];
-
-          tones.forEach((t) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(t.freq, now);
-
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(t.amp, now + 0.005);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + t.dur);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-
-            osc.start(now);
-            osc.stop(now + t.dur + 0.03);
-          });
-        };
-
-        if (ctx.state === "suspended") {
-          ctx.resume().then(triggerSound).catch(triggerSound);
-        } else {
-          triggerSound();
-        }
+          osc.start(now);
+          osc.stop(now + t.dur + 0.02);
+        });
       }
 
       // --- Secret Bottom-Left Long Press (1.0 second) ---
@@ -381,7 +458,6 @@
           document.body.classList.toggle("is-deactivated", isDeactivated);
           secretTell.classList.remove("holding");
 
-          // Reset unscrew progress if re-activated
           if (!isDeactivated && !isOpened) {
             totalRotation = 0;
             dome.style.transition = "transform 0.15s ease-out";
@@ -406,7 +482,7 @@
       secretZone.addEventListener("mouseup", endSecretHold);
       secretZone.addEventListener("mouseleave", endSecretHold);
 
-      // --- Dome Press & Turn Logic (Unified Touch + Mouse) ---
+      // --- Dome Press & Turn Logic ---
       let isDraggingDome = false;
       let prevAngle = 0;
       let lockedWiggle = 0;
@@ -460,13 +536,11 @@
         dome.style.transition = "none";
 
         if (!isDeactivated) {
-          // Locked: cannot open; only minor resistance wiggle
           lockedWiggle = Math.max(-12, Math.min(12, lockedWiggle + delta * 0.25));
           dome.style.transform = `scale(0.95) rotate(${lockedWiggle}deg)`;
           return;
         }
 
-        // Unlocked via bottom-left long-press: unscrews smoothly
         totalRotation += delta;
         dome.style.transform = `scale(0.96) rotate(${totalRotation}deg)`;
 
@@ -503,7 +577,7 @@
       window.addEventListener("mousemove", onDomeMove);
       window.addEventListener("mouseup", onDomeUp);
 
-      // --- Quarter-Folded Card Pull Off-Screen ---
+      // --- Folded Card Pull Off-Screen ---
       let isDraggingCard = false;
       let startCardX = 0;
       let startCardY = 0;
@@ -530,7 +604,7 @@
         const pt = getPointerCoords(e);
         cardX = pt.x - startCardX;
         cardY = pt.y - startCardY;
-        const rot = -11 + cardX * 0.04;
+        const rot = -8 + cardX * 0.04;
         foldedCard.style.transform = `translate3d(${cardX}px, ${cardY}px, 0) rotate(${rot}deg) scale(1.04)`;
       }
 
