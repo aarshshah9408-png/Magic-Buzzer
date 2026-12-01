@@ -1,869 +1,461 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="mobile-web-app-capable" content="yes">
-    <title>Service Bell</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        /* Prevent all mobile browser gestures, selection, and rubber-banding */
-        * {
-            box-sizing: border-box;
-            -webkit-touch-callout: none;
-            -webkit-user-select: none;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Buzzer" />
+  <title>Service Buzzer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            touch-action: none;
-            background-color: #24130a;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #2b1810;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-        /* Realistic Procedural Rich Dark Mahogany/Walnut Tabletop */
-        .wood-table {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            background-color: #3a1f10;
-            background-image: 
-                /* Vignette lighting from overhead */
-                radial-gradient(circle at 50% 45%, rgba(255, 220, 180, 0.14) 0%, rgba(15, 6, 2, 0.72) 100%),
-                /* Fine wood grain fibers */
-                repeating-linear-gradient(
-                    90deg,
-                    rgba(22, 10, 4, 0.18) 0px,
-                    rgba(22, 10, 4, 0.18) 2px,
-                    transparent 2px,
-                    transparent 6px,
-                    rgba(85, 45, 20, 0.12) 6px,
-                    rgba(85, 45, 20, 0.12) 11px
-                ),
-                /* Plank seam lines & broad tonal variations */
-                linear-gradient(
-                    90deg,
-                    #2d160b 0%,
-                    #462513 18%,
-                    #381d0e 32%,
-                    #241107 32.3%,
-                    #4b2815 32.8%,
-                    #3b1f10 58%,
-                    #4f2b17 74%,
-                    #231006 74.3%,
-                    #3f2111 74.8%,
-                    #2e170b 100%
-                );
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    /* Procedural Rich Wooden Table Surface */
+    #table-surface {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 215, 170, 0.14) 0%, rgba(15, 7, 3, 0.72) 100%),
+        repeating-linear-gradient(
+          92deg,
+          #3e2215 0px,
+          #4a2919 14px,
+          #351c11 28px,
+          #522e1c 46px,
+          #2f180e 64px
+        );
+      background-size: 100% 100%, 240px 100%;
+    }
 
-        /* Secret Visual Indicator: A natural-looking wood knot in the bottom-left corner */
-        #secret-knot {
-            position: absolute;
-            bottom: 24px;
-            left: 24px;
-            width: 34px;
-            height: 54px;
-            border-radius: 50%;
-            background: radial-gradient(ellipse at center, rgba(20, 8, 3, 0.55) 0%, rgba(35, 16, 7, 0.25) 55%, transparent 75%);
-            transform: rotate(-14deg);
-            pointer-events: none;
-            transition: all 0.4s ease;
-            opacity: 0.65;
-        }
+    /* Subtle wood plank seams & vignette */
+    #table-surface::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 118px,
+        rgba(15, 6, 2, 0.45) 119px,
+        rgba(90, 52, 34, 0.2) 120px
+      );
+      pointer-events: none;
+    }
 
-        /* When muted/locked, the knot subtly darkens and shifts slightly—invisible to spectators, clear to performer */
-        #secret-knot.locked {
-            opacity: 1;
-            transform: rotate(-14deg) scale(1.18);
-            background: radial-gradient(ellipse at center, rgba(10, 3, 1, 0.92) 0%, rgba(25, 10, 4, 0.6) 60%, transparent 80%);
-            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
-        }
+    /* Secret Bottom-Left Long-Press Zone */
+    #secret-zone {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 110px;
+      height: 110px;
+      z-index: 50;
+    }
 
-        /* Invisible Touch Zones for Performer Controls */
-        #stealth-mute-zone {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 95px;
-            height: 95px;
-            z-index: 40;
-        }
+    /* Ultra-subtle visual tell for the magician only (tiny wood knot darkens slightly when muted) */
+    #secret-tell {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      width: 10px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(24, 11, 5, 0.35);
+      transform: rotate(15deg);
+      pointer-events: none;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
 
-        #stealth-reset-zone {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 85px;
-            height: 85px;
-            z-index: 40;
-        }
+    body.is-deactivated #secret-tell {
+      background: rgba(12, 5, 2, 0.85);
+      box-shadow: 0 0 0 1px rgba(255, 190, 130, 0.12);
+    }
 
-        /* Main Buzzer Assembly */
-        .buzzer-stage {
-            position: relative;
-            width: min(76vw, 310px);
-            height: min(76vw, 310px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    /* Buzzer Assembly */
+    #buzzer-stage {
+      position: relative;
+      width: 270px;
+      height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        /* Heavy Cast Shadow on the Wooden Table */
-        .buzzer-table-shadow {
-            position: absolute;
-            width: 104%;
-            height: 104%;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(0,0,0,0.82) 55%, rgba(0,0,0,0.35) 70%, transparent 76%);
-            transform: translate(6px, 14px);
-            pointer-events: none;
-        }
+    /* Chrome / Brushed Steel Outer Base */
+    #buzzer-base {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 45deg,
+        #7a7e85,
+        #d7dce2,
+        #5b5f66,
+        #e4e8ed,
+        #686c73,
+        #cfd4da,
+        #7a7e85
+      );
+      box-shadow:
+        0 26px 40px rgba(0, 0, 0, 0.75),
+        0 8px 14px rgba(0, 0, 0, 0.6),
+        inset 0 2px 4px rgba(255, 255, 255, 0.65),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        /* Outer Metallic Chrome/Steel Base Rim */
-        .buzzer-base {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            background: conic-gradient(
-                from 210deg,
-                #7d8287,
-                #d7dce0,
-                #ffffff,
-                #9ca2a8,
-                #52565a,
-                #b8bec4,
-                #eef2f5,
-                #6e7378,
-                #7d8287
-            );
-            padding: 14px;
-            box-shadow:
-                inset 0 2px 4px rgba(255, 255, 255, 0.8),
-                inset 0 -4px 8px rgba(0, 0, 0, 0.65),
-                0 6px 14px rgba(0, 0, 0, 0.6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    /* Hollow Interior Cavity (Revealed when cap opens) */
+    #buzzer-cavity {
+      position: relative;
+      width: 212px;
+      height: 212px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, #232528 0%, #101113 78%, #070809 100%);
+      box-shadow:
+        inset 0 12px 24px rgba(0, 0, 0, 0.95),
+        inset 0 -2px 6px rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
 
-        /* Hollow Dark Interior Cavity (Revealed when unscrewed) */
-        .buzzer-cavity {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            background: radial-gradient(circle at 50% 55%, #18191c 0%, #0d0e10 75%, #050506 100%);
-            box-shadow:
-                inset 0 14px 26px rgba(0, 0, 0, 0.95),
-                inset 0 -3px 8px rgba(255, 255, 255, 0.12);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: visible;
-        }
+    /* Screw Threads inside the rim */
+    #buzzer-cavity::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 3px dashed rgba(180, 185, 195, 0.22);
+      pointer-events: none;
+    }
 
-        /* Internal Screw Threads & Center Strike Post inside the empty buzzer */
-        .cavity-threads {
-            position: absolute;
-            inset: 4px;
-            border-radius: 50%;
-            border: 3px dashed rgba(180, 185, 195, 0.16);
-            pointer-events: none;
-        }
+    /* Quarter-Folded Red Bicycle Card Inside Cavity */
+    #folded-card {
+      position: relative;
+      width: 82px;
+      height: 112px;
+      background: #f9f8f6;
+      border-radius: 5px 2px 2px 2px;
+      box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.85),
+        2px 2px 0 #e2dfd9,
+        4px 4px 0 #cbc7bf;
+      padding: 6px 0 0 6px;
+      cursor: grab;
+      z-index: 15;
+      transform: rotate(-11deg);
+      will-change: transform;
+      overflow: hidden;
+    }
 
-        .cavity-center-post {
-            position: absolute;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #55595e, #1d1f22 70%, #0b0c0e 100%);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            pointer-events: none;
-        }
+    /* Folded paper thickness edges on right and bottom */
+    #folded-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to left, rgba(0, 0, 0, 0.16) 0%, transparent 10%),
+        linear-gradient(to top, rgba(0, 0, 0, 0.2) 0%, transparent 10%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, transparent 50%);
+      pointer-events: none;
+    }
 
-        /* Glossy Red Buzzer Dome (Rotatable & Unscrewable Cap) */
-        .buzzer-cap {
-            position: absolute;
-            inset: 6px;
-            border-radius: 50%;
-            background: radial-gradient(
-                circle at 36% 30%,
-                #ff5c5c 0%,
-                #e61919 26%,
-                #b80000 64%,
-                #6e0000 92%,
-                #470000 100%
-            );
-            box-shadow:
-                0 10px 18px rgba(0, 0, 0, 0.75),
-                inset 0 4px 10px rgba(255, 180, 180, 0.55),
-                inset 0 -10px 18px rgba(45, 0, 0, 0.85);
-            cursor: pointer;
-            z-index: 20;
-            will-change: transform;
-            transition: box-shadow 0.08s ease;
-        }
+    /* Red Dome Cap */
+    #buzzer-dome {
+      position: absolute;
+      width: 222px;
+      height: 222px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 36% 30%,
+        #ff6b6b 0%,
+        #e01e1e 32%,
+        #a30b0b 75%,
+        #5e0404 100%
+      );
+      box-shadow:
+        0 10px 18px rgba(0, 0, 0, 0.7),
+        inset 0 4px 10px rgba(255, 195, 195, 0.55),
+        inset 0 -8px 16px rgba(45, 0, 0, 0.85);
+      z-index: 25;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+      transition: transform 0.08s ease-out;
+    }
 
-        /* Subtle Grip Knurling/Notches on the Red Dome Rim so rotation is clearly visible */
-        .buzzer-cap::before {
-            content: "";
-            position: absolute;
-            inset: 3px;
-            border-radius: 50%;
-            border: 3px dotted rgba(255, 210, 210, 0.24);
-            pointer-events: none;
-        }
+    /* Specular gloss highlight on red dome */
+    #buzzer-dome::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 34px;
+      width: 84px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 75%);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
 
-        /* Glossy Specular Reflection Highlight on Dome */
-        .buzzer-cap::after {
-            content: "";
-            position: absolute;
-            top: 11%;
-            left: 18%;
-            width: 46%;
-            height: 28%;
-            border-radius: 50%;
-            background: linear-gradient(
-                180deg,
-                rgba(255, 255, 255, 0.48) 0%,
-                rgba(255, 255, 255, 0.05) 100%
-            );
-            transform: rotate(-24deg);
-            pointer-events: none;
-        }
+    /* Subtle grip knurling notches on the cap edge so rotation is visually clear */
+    #dome-ring {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 2px dotted rgba(255, 220, 220, 0.18);
+      pointer-events: none;
+    }
 
-        /* Subtle orientation mark on the cap rim so turning motion feels tactile */
-        .cap-grip-marker {
-            position: absolute;
-            top: 8px;
-            left: 50%;
-            width: 6px;
-            height: 12px;
-            margin-left: -3px;
-            border-radius: 3px;
-            background: rgba(90, 0, 0, 0.45);
-            box-shadow: 0 1px 1px rgba(255, 150, 150, 0.25);
-            pointer-events: none;
-        }
+    #buzzer-dome.pressed {
+      transform: scale(0.945) rotate(var(--rot, 0deg));
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.8),
+        inset 0 3px 8px rgba(255, 180, 180, 0.4),
+        inset 0 -4px 10px rgba(30, 0, 0, 0.9);
+    }
 
-        /* Pressed State for the Red Dome */
-        .buzzer-cap.pressed {
-            box-shadow:
-                0 3px 6px rgba(0, 0, 0, 0.85),
-                inset 0 2px 6px rgba(255, 150, 150, 0.35),
-                inset 0 -5px 12px rgba(30, 0, 0, 0.9);
-        }
-
-        /* Unscrewed Cap Resting on the Upper-Right Corner of the Wooden Table */
-        .buzzer-cap.unscrewed {
-            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.65s ease;
-            box-shadow:
-                12px 22px 28px rgba(0, 0, 0, 0.85),
-                inset 0 4px 10px rgba(255, 180, 180, 0.5);
-            pointer-events: none;
-        }
-
-        /* Folded Red-Backed Bicycle Playing Card (Quarter-Folded) */
-        #folded-card {
-            position: relative;
-            width: 108px;
-            height: 148px;
-            border-radius: 6px;
-            background: #f8f6f0;
-            padding: 5px;
-            box-shadow:
-                0 8px 16px rgba(0, 0, 0, 0.85),
-                0 2px 4px rgba(0, 0, 0, 0.6);
-            z-index: 15;
-            cursor: grab;
-            touch-action: none;
-            will-change: transform;
-            transform: rotate(-11deg) scale(0.94);
-            transition: box-shadow 0.2s ease;
-        }
-
-        #folded-card.dragging {
-            cursor: grabbing;
-            z-index: 50;
-            box-shadow:
-                0 22px 36px rgba(0, 0, 0, 0.78),
-                0 8px 14px rgba(0, 0, 0, 0.5);
-        }
-
-        /* Realistic 4-Fold Crease Lines & Paper Thickness Illusion */
-        .card-creases {
-            position: absolute;
-            inset: 0;
-            border-radius: 6px;
-            pointer-events: none;
-            background:
-                /* Horizontal center fold crease */
-                linear-gradient(
-                    180deg,
-                    transparent 47.5%,
-                    rgba(0, 0, 0, 0.28) 49.5%,
-                    rgba(255, 255, 255, 0.65) 50.5%,
-                    transparent 52.5%
-                ),
-                /* Vertical center fold crease */
-                linear-gradient(
-                    90deg,
-                    transparent 47%,
-                    rgba(0, 0, 0, 0.24) 49.5%,
-                    rgba(255, 255, 255, 0.6) 50.5%,
-                    transparent 53%
-                ),
-                /* Layered folded paper edge thickness on right & bottom */
-                linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(0,0,0,0.12) 100%);
-            box-shadow:
-                inset -2px -2px 0px #dcd7c9,
-                inset -4px -4px 0px #c4bead;
-        }
-
-        /* Subtle modal styling for initial setup */
-        #setup-modal {
-            background: rgba(12, 6, 3, 0.88);
-            backdrop-filter: blur(8px);
-        }
-    </style>
+    #buzzer-dome.opened {
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      transform: translate(195px, -165px) rotate(540deg) scale(0.88);
+      opacity: 0;
+    }
+  </style>
 </head>
 <body>
+  <div id="table-surface">
+    <div id="buzzer-stage">
+      <div id="buzzer-base">
+        <div id="buzzer-cavity">
+          <!-- Quarter-folded Red Bicycle Rider Back SVG -->
+          <div id="folded-card">
+            <svg viewBox="0 0 100 140" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer Red Frame (Top-Left Quarter of Bicycle Back) -->
+              <rect x="2" y="2" width="98" height="138" fill="#c81d25" rx="3" />
+              <rect x="7" y="7" width="93" height="133" fill="none" stroke="#ffffff" stroke-width="2.2" />
+              <rect x="11" y="11" width="89" height="129" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="2,1.5" />
 
-    <!-- Main Wooden Tabletop Stage -->
-    <main class="wood-table" id="table-surface">
-        
-        <!-- Secret Performer Zones (Invisible to Spectators) -->
-        <div id="stealth-reset-zone" aria-hidden="true"></div>
-        <div id="stealth-mute-zone" aria-hidden="true"></div>
-        
-        <!-- Subtle Wood Knot Indicator (Darkens/shifts slightly when buzzer is muted) -->
-        <div id="secret-knot" aria-hidden="true"></div>
+              <!-- Corner Scrollwork & Cherub/Wing Motif -->
+              <g stroke="#ffffff" fill="none" stroke-linecap="round">
+                <!-- Corner Filigree Loops -->
+                <path d="M14,34 C14,18 26,14 40,14 C28,22 22,28 14,34 Z" fill="#ffffff" fill-opacity="0.9" />
+                <circle cx="25" cy="24" r="5" fill="#c81d25" stroke="#ffffff" stroke-width="1.4" />
+                <path d="M44,16 Q62,14 76,26 Q62,32 48,26 Z" stroke-width="1.5" />
+                <path d="M16,44 Q14,64 26,80 Q32,64 25,48 Z" stroke-width="1.5" />
 
-        <!-- Centered Red Buzzer Assembly -->
-        <div class="buzzer-stage" id="buzzer-stage">
-            <div class="buzzer-table-shadow"></div>
-            
-            <div class="buzzer-base">
-                <!-- Hollow Interior Containing the Folded Bicycle Card -->
-                <div class="buzzer-cavity" id="buzzer-cavity">
-                    <div class="cavity-threads"></div>
-                    <div class="cavity-center-post"></div>
+                <!-- Ornamental Lattice Pattern -->
+                <circle cx="56" cy="24" r="4" stroke-width="1.2" />
+                <circle cx="24" cy="58" r="4" stroke-width="1.2" />
+                <path d="M34,38 C46,32 58,42 50,54 C42,64 30,52 34,38 Z" stroke-width="1.4" />
+                <path d="M16,90 C28,86 38,96 32,108 C26,118 15,112 16,90 Z" stroke-width="1.4" />
+                <path d="M16,120 Q32,118 42,134" stroke-width="1.5" />
 
-                    <!-- Quarter-Folded Red Bicycle Card -->
-                    <div id="folded-card">
-                        <!-- Intricate Red Rider-Back Inspired SVG Pattern -->
-                        <svg viewBox="0 0 100 140" width="100%" height="100%" style="display:block; border-radius:3px;">
-                            <defs>
-                                <pattern id="rider-filigree" width="10" height="10" patternUnits="userSpaceOnUse">
-                                    <path d="M5 0 L10 5 L5 10 L0 5 Z" fill="none" stroke="#ffffff" stroke-width="0.65" stroke-opacity="0.45"/>
-                                    <circle cx="5" cy="5" r="1.4" fill="#ffffff" fill-opacity="0.5"/>
-                                </pattern>
-                            </defs>
-                            <!-- Classic Bicycle Crimson Red Base -->
-                            <rect x="0" y="0" width="100" height="140" rx="3" fill="#b9141a"/>
-                            <!-- Outer White & Red Ornate Frame -->
-                            <rect x="4" y="4" width="92" height="132" rx="2" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.9"/>
-                            <rect x="7" y="7" width="86" height="126" rx="1.5" fill="url(#rider-filigree)" stroke="#ffffff" stroke-width="0.7" stroke-opacity="0.75"/>
-                            <!-- Classic Twin Angel/Wheel Medallions -->
-                            <circle cx="50" cy="40" r="21" fill="#b9141a" stroke="#ffffff" stroke-width="1.3"/>
-                            <circle cx="50" cy="40" r="16" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="2,1.5"/>
-                            <circle cx="50" cy="40" r="6" fill="#ffffff" fill-opacity="0.85"/>
-                            
-                            <circle cx="50" cy="100" r="21" fill="#b9141a" stroke="#ffffff" stroke-width="1.3"/>
-                            <circle cx="50" cy="100" r="16" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="2,1.5"/>
-                            <circle cx="50" cy="100" r="6" fill="#ffffff" fill-opacity="0.85"/>
-
-                            <!-- Center Filigree Diamond -->
-                            <path d="M50 56 L66 70 L50 84 L34 70 Z" fill="#b9141a" stroke="#ffffff" stroke-width="1.2"/>
-                            <circle cx="50" cy="70" r="4" fill="#ffffff" fill-opacity="0.9"/>
-                            
-                            <!-- Corner Spades/Scroll Accents -->
-                            <circle cx="14" cy="14" r="4.5" fill="#ffffff" fill-opacity="0.85"/>
-                            <circle cx="86" cy="14" r="4.5" fill="#ffffff" fill-opacity="0.85"/>
-                            <circle cx="14" cy="126" r="4.5" fill="#ffffff" fill-opacity="0.85"/>
-                            <circle cx="86" cy="126" r="4.5" fill="#ffffff" fill-opacity="0.85"/>
-                        </svg>
-                        <div class="card-creases"></div>
-                    </div>
-                </div>
-
-                <!-- Red Dome Cap (Tappable & Unscrewable) -->
-                <div class="buzzer-cap" id="buzzer-cap">
-                    <div class="cap-grip-marker"></div>
-                </div>
-            </div>
+                <!-- Top-Left Quadrant of Central Bicycle Wheel Medallion (Bottom-Right of Folded Quarter) -->
+                <circle cx="96" cy="134" r="54" stroke-width="2.4" fill="#c81d25" />
+                <circle cx="96" cy="134" r="49" stroke-width="1.1" stroke-dasharray="3,2" />
+                <!-- Wheel Spokes -->
+                <line x1="96" y1="134" x2="96" y2="82" stroke-width="1.3" />
+                <line x1="96" y1="134" x2="72" y2="88" stroke-width="1.3" />
+                <line x1="96" y1="134" x2="54" y2="104" stroke-width="1.3" />
+                <line x1="96" y1="134" x2="44" y2="124" stroke-width="1.3" />
+                <!-- Cupid / Angel Wing Silhouette inside Medallion -->
+                <path d="M84,116 C72,108 64,114 70,124 C76,130 84,126 88,122" fill="#ffffff" fill-opacity="0.88" stroke="none" />
+                <circle cx="92" cy="112" r="5.5" fill="#ffffff" stroke="none" />
+              </g>
+            </svg>
+          </div>
         </div>
 
-    </main>
-
-    <!-- Discreet Performer Briefing Modal (Shown once on launch) -->
-    <div id="setup-modal" class="fixed inset-0 z-50 flex items-center justify-center p-5">
-        <div class="bg-stone-900 border border-amber-900/50 text-stone-100 max-w-md w-full rounded-2xl p-6 shadow-2xl">
-            <div class="flex items-center gap-3 mb-3">
-                <span class="w-3.5 h-3.5 rounded-full bg-red-600 inline-block shadow-sm shadow-red-500"></span>
-                <h1 class="text-lg font-bold tracking-wide text-amber-100">Performer Setup</h1>
-            </div>
-            <p class="text-xs text-stone-400 mb-4 leading-relaxed">
-                This briefing disappears once you begin. Load the spectator's quarter-folded signed card beneath your phone before the final phase.
-            </p>
-            <ul class="space-y-2.5 text-sm text-stone-300 mb-6">
-                <li class="flex gap-2.5">
-                    <span class="text-red-400 font-bold">1.</span>
-                    <span><strong>Ambitious Phases:</strong> Have the spectator tap the red dome—each tap rings a crisp metallic <em>"TING!"</em></span>
-                </li>
-                <li class="flex gap-2.5">
-                    <span class="text-red-400 font-bold">2.</span>
-                    <span><strong>Secret Deactivation:</strong> Hold your thumb on the <strong>bottom-left corner</strong> of the wood table for <strong>1.2s</strong> (or press Volume/Space/M). The wood knot darkens slightly to confirm it is muted.</span>
-                </li>
-                <li class="flex gap-2.5">
-                    <span class="text-red-400 font-bold">3.</span>
-                    <span><strong>Unscrew Buzzer:</strong> Twist the red dome (1 or 2 fingers) ~2.5 turns until it unscrews and slides aside.</span>
-                </li>
-                <li class="flex gap-2.5">
-                    <span class="text-red-400 font-bold">4.</span>
-                    <span><strong>The Pull:</strong> Drag the folded card off the screen edge while pulling the real card out from under your phone.</span>
-                </li>
-                <li class="flex gap-2.5">
-                    <span class="text-amber-400 font-bold">↺</span>
-                    <span><strong>Quick Reset:</strong> Double-tap the <strong>top-left corner</strong> anytime to reset cleanly.</span>
-                </li>
-            </ul>
-            <button id="start-btn" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-b from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 active:scale-[0.98] text-white font-semibold tracking-wide shadow-lg transition">
-                Start Performance
-            </button>
+        <!-- Red Buzzer Dome -->
+        <div id="buzzer-dome">
+          <div id="dome-ring"></div>
         </div>
+      </div>
     </div>
-
-    <script>
-        /**
-         * Ambitious Card Buzzer Web App
-         * Single-file architecture for instant GitHub Pages deployment.
-         */
-        (() => {
-            // --- DOM Elements ---
-            const setupModal = document.getElementById('setup-modal');
-            const startBtn = document.getElementById('start-btn');
-            const buzzerCap = document.getElementById('buzzer-cap');
-            const foldedCard = document.getElementById('folded-card');
-            const stealthMuteZone = document.getElementById('stealth-mute-zone');
-            const stealthResetZone = document.getElementById('stealth-reset-zone');
-            const secretKnot = document.getElementById('secret-knot');
-
-            // --- Application State ---
-            const state = {
-                isMuted: false,           // Secretly deactivated state
-                isUnscrewed: false,       // True once dome is twisted open
-                totalRotation: 0,         // Cumulative degrees twisted
-                isDraggingCap: false,
-                lastAngle: 0,
-                capMovedDuringTouch: false,
-                pressScale: 1,
-                cardRemoved: false
-            };
-
-            // Target rotation needed to pop the cap open (~2.3 turns = 820 degrees)
-            const UNSCREW_THRESHOLD_DEG = 820;
-
-            // --- Web Audio API Synthesizer (Zero External Files) ---
-            let audioCtx = null;
-
-            function initAudio() {
-                if (!audioCtx) {
-                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-            }
-
-            /**
-             * Synthesizes a crisp, authentic brass/steel hotel service bell 'TING!'
-             * Uses inharmonic metallic partials with exponential decay.
-             */
-            function playBellTing() {
-                if (state.isMuted || state.isUnscrewed) {
-                    playDullClick();
-                    return;
-                }
-
-                initAudio();
-                const now = audioCtx.currentTime;
-
-                // Bell harmonic frequencies (fundamental + metallic overtones)
-                const partials = [
-                    { freq: 2460, gain: 0.42, decay: 1.45 },
-                    { freq: 4935, gain: 0.24, decay: 0.85 },
-                    { freq: 7380, gain: 0.14, decay: 0.45 },
-                    { freq: 1180, gain: 0.18, decay: 1.10 },
-                    { freq: 9840, gain: 0.08, decay: 0.22 }
-                ];
-
-                partials.forEach(p => {
-                    const osc = audioCtx.createOscillator();
-                    const gainNode = audioCtx.createGain();
-
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(p.freq, now);
-
-                    // Crisp strike transient followed by ringing decay
-                    gainNode.gain.setValueAtTime(0.0001, now);
-                    gainNode.gain.linearRampToValueAtTime(p.gain, now + 0.004);
-                    gainNode.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
-
-                    osc.connect(gainNode);
-                    gainNode.connect(audioCtx.destination);
-
-                    osc.start(now);
-                    osc.stop(now + p.decay + 0.05);
-                });
-            }
-
-            /**
-             * Subtle mechanical dull thud when the buzzer is secretly deactivated
-             * Gives realistic tactile feedback without ringing the bell.
-             */
-            function playDullClick() {
-                initAudio();
-                const now = audioCtx.currentTime;
-                const osc = audioCtx.createOscillator();
-                const gainNode = audioCtx.createGain();
-
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(145, now);
-                osc.frequency.exponentialRampToValueAtTime(55, now + 0.045);
-
-                gainNode.gain.setValueAtTime(0.12, now);
-                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-
-                osc.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-
-                osc.start(now);
-                osc.stop(now + 0.06);
-            }
-
-            // --- Start Performance & Fullscreen Attempt ---
-            startBtn.addEventListener('click', () => {
-                initAudio();
-                // Warm up audio silently
-                setupModal.style.display = 'none';
-
-                // Attempt fullscreen on supported mobile browsers (Android Chrome)
-                const docEl = document.documentElement;
-                if (docEl.requestFullscreen) {
-                    docEl.requestFullscreen().catch(() => {});
-                } else if (docEl.webkitRequestFullscreen) {
-                    docEl.webkitRequestFullscreen();
-                }
-            });
-
-            // --- Secret Deactivation (Stealth Mute) ---
-            function toggleSecretMute(forceState = null) {
-                state.isMuted = forceState !== null ? forceState : !state.isMuted;
-                if (state.isMuted) {
-                    secretKnot.classList.add('locked');
-                } else {
-                    secretKnot.classList.remove('locked');
-                }
-                // Subtle haptic tick if supported by device (Android)
-                if (navigator.vibrate) {
-                    navigator.vibrate(25);
-                }
-            }
-
-            // 1. Stealth Long-Press on Bottom-Left Wooden Table Corner (1.15 seconds)
-            let muteHoldTimer = null;
-            stealthMuteZone.addEventListener('pointerdown', (e) => {
-                e.preventDefault();
-                muteHoldTimer = setTimeout(() => {
-                    toggleSecretMute();
-                }, 1150);
-            });
-
-            ['pointerup', 'pointerleave', 'pointercancel'].forEach(evt => {
-                stealthMuteZone.addEventListener(evt, () => {
-                    if (muteHoldTimer) {
-                        clearTimeout(muteHoldTimer);
-                        muteHoldTimer = null;
-                    }
-                });
-            });
-
-            // 2. Hardware/Bluetooth Key Interception (Volume keys when permitted, or Space/M)
-            window.addEventListener('keydown', (e) => {
-                const triggerKeys = ['AudioVolumeUp', 'AudioVolumeDown', 'VolumeUp', 'VolumeDown', 'm', 'M', ' '];
-                if (triggerKeys.includes(e.key)) {
-                    e.preventDefault();
-                    toggleSecretMute();
-                }
-            });
-
-            // --- Stealth Full Reset (Double-Tap Top-Left Corner) ---
-            let lastResetTap = 0;
-            stealthResetZone.addEventListener('pointerdown', (e) => {
-                e.preventDefault();
-                const now = Date.now();
-                if (now - lastResetTap < 400) {
-                    resetTrick();
-                    lastResetTap = 0;
-                } else {
-                    lastResetTap = now;
-                }
-            });
-
-            function resetTrick() {
-                state.isMuted = false;
-                state.isUnscrewed = false;
-                state.totalRotation = 0;
-                state.isDraggingCap = false;
-                state.pressScale = 1;
-                state.cardRemoved = false;
-
-                secretKnot.classList.remove('locked');
-
-                // Reset Cap
-                buzzerCap.classList.remove('unscrewed', 'pressed');
-                buzzerCap.style.transition = 'transform 0.35s ease';
-                buzzerCap.style.transform = 'rotate(0deg) scale(1)';
-                setTimeout(() => {
-                    if (!state.isUnscrewed) buzzerCap.style.transition = '';
-                }, 360);
-
-                // Reset Folded Card inside cavity
-                foldedCard.style.display = 'block';
-                foldedCard.classList.remove('dragging');
-                foldedCard.style.transition = 'transform 0.3s ease';
-                foldedCard.style.transform = 'translate(0px, 0px) rotate(-11deg) scale(0.94)';
-                cardPos = { x: 0, y: 0 };
-
-                if (navigator.vibrate) {
-                    navigator.vibrate([20, 40, 20]);
-                }
-            }
-
-            // --- Buzzer Press & Rotational Unscrew Mechanics ---
-            function updateCapTransform() {
-                if (state.isUnscrewed) return;
-                // Slight upward lift as the threads unscrew
-                const liftProgress = Math.min(Math.abs(state.totalRotation) / UNSCREW_THRESHOLD_DEG, 1);
-                const liftScale = 1 + (liftProgress * 0.05);
-                const finalScale = state.pressScale * liftScale;
-                buzzerCap.style.transform = `rotate(${state.totalRotation}deg) scale(${finalScale})`;
-            }
-
-            function getPointerAngle(clientX, clientY) {
-                const rect = buzzerCap.getBoundingClientRect();
-                const centerX = rect.left + rect.width / 2;
-                const centerY = rect.top + rect.height / 2;
-                return Math.atan2(clientY - centerY, clientX - centerX) * (180 / Math.PI);
-            }
-
-            // Track active pointers on the cap for both 1-finger circular drag and 2-finger twist
-            const activeCapPointers = new Map();
-
-            function getTwoFingerAngle() {
-                const pts = Array.from(activeCapPointers.values());
-                if (pts.length < 2) return null;
-                return Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) * (180 / Math.PI);
-            }
-
-            buzzerCap.addEventListener('pointerdown', (e) => {
-                if (state.isUnscrewed) return;
-                e.preventDefault();
-                initAudio();
-
-                buzzerCap.setPointerCapture(e.pointerId);
-                activeCapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-                if (activeCapPointers.size === 1) {
-                    state.isDraggingCap = true;
-                    state.capMovedDuringTouch = false;
-                    state.lastAngle = getPointerAngle(e.clientX, e.clientY);
-
-                    // Depress dome visually on initial touch
-                    state.pressScale = 0.945;
-                    buzzerCap.classList.add('pressed');
-                    updateCapTransform();
-                } else if (activeCapPointers.size === 2) {
-                    // Switch seamlessly to two-finger twist angle
-                    state.lastAngle = getTwoFingerAngle();
-                }
-            });
-
-            buzzerCap.addEventListener('pointermove', (e) => {
-                if (!state.isDraggingCap || state.isUnscrewed) return;
-                if (!activeCapPointers.has(e.pointerId)) return;
-
-                activeCapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-                let currentAngle = activeCapPointers.size >= 2
-                    ? getTwoFingerAngle()
-                    : getPointerAngle(e.clientX, e.clientY);
-
-                let delta = currentAngle - state.lastAngle;
-                // Normalize angle wrap-around (-180 to 180)
-                if (delta > 180) delta -= 360;
-                if (delta < -180) delta += 360;
-
-                if (Math.abs(delta) > 1.2) {
-                    state.capMovedDuringTouch = true;
-                    // Release depressed press state while actively unscrewing
-                    state.pressScale = 1;
-                    buzzerCap.classList.remove('pressed');
-                }
-
-                state.totalRotation += delta;
-                state.lastAngle = currentAngle;
-                updateCapTransform();
-
-                // Check if threshold reached (allows twisting either counter-clockwise or clockwise)
-                if (Math.abs(state.totalRotation) >= UNSCREW_THRESHOLD_DEG) {
-                    triggerUnscrewOpen();
-                }
-            });
-
-            function handleCapPointerEnd(e) {
-                if (!activeCapPointers.has(e.pointerId)) return;
-                activeCapPointers.delete(e.pointerId);
-
-                if (activeCapPointers.size === 1) {
-                    const remaining = Array.from(activeCapPointers.values())[0];
-                    state.lastAngle = getPointerAngle(remaining.x, remaining.y);
-                } else if (activeCapPointers.size === 0) {
-                    if (state.isDraggingCap && !state.isUnscrewed) {
-                        // If the user tapped without twisting, ring the bell (or silent click if muted)
-                        if (!state.capMovedDuringTouch) {
-                            playBellTing();
-                        }
-                        state.pressScale = 1;
-                        buzzerCap.classList.remove('pressed');
-                        updateCapTransform();
-                    }
-                    state.isDraggingCap = false;
-                }
-            }
-
-            buzzerCap.addEventListener('pointerup', handleCapPointerEnd);
-            buzzerCap.addEventListener('pointercancel', handleCapPointerEnd);
-
-            /**
-             * Animates the unscrewed red cap lifting off and resting on the upper-right of the wood table
-             */
-            function triggerUnscrewOpen() {
-                state.isUnscrewed = true;
-                state.isDraggingCap = false;
-                activeCapPointers.clear();
-
-                buzzerCap.classList.remove('pressed');
-                buzzerCap.classList.add('unscrewed');
-
-                // Slide cap gracefully off to the upper-right edge of the table
-                const offsetX = Math.min(window.innerWidth * 0.44, 195);
-                const offsetY = -Math.min(window.innerHeight * 0.36, 225);
-                buzzerCap.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${state.totalRotation + 140}deg) scale(1.03)`;
-
-                if (navigator.vibrate) {
-                    navigator.vibrate([30, 50, 40]);
-                }
-            }
-
-            // --- Phase 4: Dragging the Folded Red Bicycle Card Off-Screen ---
-            let isDraggingCard = false;
-            let cardStartPointer = { x: 0, y: 0 };
-            let cardPos = { x: 0, y: 0 };
-            let cardStartOffset = { x: 0, y: 0 };
-
-            foldedCard.addEventListener('pointerdown', (e) => {
-                if (!state.isUnscrewed || state.cardRemoved) return;
-                e.preventDefault();
-                e.stopPropagation();
-
-                foldedCard.setPointerCapture(e.pointerId);
-                isDraggingCard = true;
-                foldedCard.classList.add('dragging');
-                foldedCard.style.transition = 'none';
-
-                cardStartPointer = { x: e.clientX, y: e.clientY };
-                cardStartOffset = { x: cardPos.x, y: cardPos.y };
-            });
-
-            foldedCard.addEventListener('pointermove', (e) => {
-                if (!isDraggingCard || state.cardRemoved) return;
-                e.preventDefault();
-
-                const dx = e.clientX - cardStartPointer.x;
-                const dy = e.clientY - cardStartPointer.y;
-
-                cardPos.x = cardStartOffset.x + dx;
-                cardPos.y = cardStartOffset.y + dy;
-
-                // Subtle tilt & scale lift as the card comes out of the buzzer onto the table
-                const distance = Math.hypot(cardPos.x, cardPos.y);
-                const liftProgress = Math.min(distance / 90, 1);
-                const scale = 0.94 + (liftProgress * 0.14);
-                const dynamicRotate = -11 + (cardPos.x * 0.04);
-
-                foldedCard.style.transform = `translate(${cardPos.x}px, ${cardPos.y}px) rotate(${dynamicRotate}deg) scale(${scale})`;
-
-                // Check if card has been pulled past any screen edge
-                const rect = foldedCard.getBoundingClientRect();
-                const margin = 12;
-                const isOffScreen =
-                    rect.top > window.innerHeight - margin ||
-                    rect.bottom < margin ||
-                    rect.left > window.innerWidth - margin ||
-                    rect.right < margin;
-
-                if (isOffScreen) {
-                    completeCardPullOut(dx, dy);
-                }
-            });
-
-            function completeCardPullOut(dx, dy) {
-                state.cardRemoved = true;
-                isDraggingCard = false;
-                foldedCard.classList.remove('dragging');
-
-                // Smoothly finish carrying the card completely off viewport so it never snaps back
-                const exitX = cardPos.x + (dx * 1.4);
-                const exitY = cardPos.y + (dy * 1.4);
-                foldedCard.style.transition = 'transform 0.25s ease-out';
-                foldedCard.style.transform = `translate(${exitX}px, ${exitY}px) rotate(0deg) scale(1.1)`;
-
-                setTimeout(() => {
-                    foldedCard.style.display = 'none';
-                }, 260);
-            }
-
-            foldedCard.addEventListener('pointerup', () => {
-                if (!isDraggingCard) return;
-                isDraggingCard = false;
-                foldedCard.classList.remove('dragging');
-            });
-
-            foldedCard.addEventListener('pointercancel', () => {
-                isDraggingCard = false;
-                foldedCard.classList.remove('dragging');
-            });
-
-            // Prevent accidental context menu / multi-touch zoom
-            document.addEventListener('contextmenu', e => e.preventDefault());
-            document.addEventListener('gesturestart', e => e.preventDefault());
-        })();
-    </script>
-</body>
-</html>
+  </div>
+
+  <!-- Hidden Bottom-Left Trigger -->
+  <div id="secret-zone"></div>
+  <div id="secret-tell"></div>
+
+  <script>
+    (() => {
+      const dome = document.getElementById("buzzer-dome");
+      const foldedCard = document.getElementById("folded-card");
+      const secretZone = document.getElementById("secret-zone");
+
+      // --- State ---
+      let isDeactivated = false;
+      let isOpened = false;
+      let totalRotation = 0; // degrees turned while deactivated
+      const REQUIRED_ROTATION = 760; // ~2.1 full turns to unscrew
+
+      // --- Web Audio Service Bell Synthesizer (iOS & Android Safe) ---
+      let audioCtx = null;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      // Unlock audio on the very first touch anywhere on screen
+      window.addEventListener("pointerdown", ensureAudioContext, { passive: true });
+      window.addEventListener("touchstart", ensureAudioContext, { passive: true });
+
+      function playBellTing() {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+
+        // Metallic service bell harmonics
+        const partials = [
+          { freq: 2180, gain: 0.42, decay: 1.45 },
+          { freq: 4320, gain: 0.22, decay: 0.85 },
+          { freq: 6490, gain: 0.14, decay: 0.45 },
+          { freq: 8710, gain: 0.08, decay: 0.25 }
+        ];
+
+        partials.forEach((p) => {
+          const osc = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(p.freq, now);
+
+          gainNode.gain.setValueAtTime(0.0001, now);
+          gainNode.gain.linearRampToValueAtTime(p.gain, now + 0.004);
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+
+          osc.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + p.decay + 0.05);
+        });
+
+        // Subtle mechanical click of the plunger
+        const clickOsc = audioCtx.createOscillator();
+        const clickGain = audioCtx.createGain();
+        clickOsc.type = "triangle";
+        clickOsc.frequency.setValueAtTime(160, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(45, now + 0.035);
+        clickGain.gain.setValueAtTime(0.25, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        clickOsc.connect(clickGain);
+        clickGain.connect(audioCtx.destination);
+        clickOsc.start(now);
+        clickOsc.stop(now + 0.045);
+      }
+
+      // --- Secret Bottom-Left Long Press (1.2 seconds) ---
+      let secretTimer = null;
+
+      secretZone.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        ensureAudioContext();
+        clearTimeout(secretTimer);
+        secretTimer = setTimeout(() => {
+          isDeactivated = !isDeactivated;
+          document.body.classList.toggle("is-deactivated", isDeactivated);
+          if (navigator.vibrate) {
+            navigator.vibrate(25);
+          }
+        }, 1150);
+      });
+
+      const cancelSecretTimer = () => {
+        clearTimeout(secretTimer);
+      };
+      secretZone.addEventListener("pointerup", cancelSecretTimer);
+      secretZone.addEventListener("pointercancel", cancelSecretTimer);
+      secretZone.addEventListener("pointerleave", cancelSecretTimer);
+
+      // --- Buzzer Tap & Rotational Unscrew Logic ---
+      let activePointerId = null;
+      let lastAngle = 0;
+      let startX = 0;
+      let startY = 0;
+      let movedSignificantly = false;
+      let lockedResistanceRot = 0;
+
+      function getAngleFromCenter(clientX, clientY) {
+        const rect = dome.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+      }
+
+      dome.addEventListener("pointerdown", (e) => {
+        if (isOpened) return;
+        e.preventDefault();
+        ensureAudioContext();
+
+        activePointerId = e.pointerId;
+        dome.setPointerCapture(activePointerId);
+
+        startX = e.clientX;
+        startY = e.clientY;
+        movedSignificantly = false;
+        lastAngle = getAngleFromCenter(e.clientX, e.clientY);
+
+        dome.classList.add("pressed");
+        dome.style.setProperty("--rot", `${totalRotation}deg`);
+
+        // Play sound immediately on press ONLY when buzzer is active
+        if (!isDeactivated) {
+          playBellTing();
+        }
+      });
+
+      dome.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== activePointerId || isOpened) return;
+
+        const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+        if (dist > 10) {
+          movedSignificantly = true;
+        }
+
+        const currentAngle = getAngleFromCenter(e.clientX, e.clientY);
+        let delta = currentAngle - lastAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        lastAngle = currentAngle;
+
+        if (!isDeactivated) {
+          // Buzzer is LOCKED: give a tiny springy wiggle (max ±14 deg) so it cannot open
+          lockedResistanceRot = Math.max(-14, Math.
